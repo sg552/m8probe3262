@@ -1,0 +1,19 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>t</title></head>
+<body><pre id="o">start</pre>
+<script>
+const L=[];
+const p=s=>{L.push(s);document.getElementById('o').textContent=L.join('\n');};
+async function go(label,url,opt){
+  try{const r=await fetch(url,opt);const t=await r.text();p(label+' | '+r.status+' | '+t.slice(0,1200));}
+  catch(e){p(label+' | ERR | '+e.message);}
+}
+(async()=>{
+  const H={'content-type':'application/json'};
+  await go('post_typename','https://api.maicoin.com/graphql',{method:'POST',headers:H,body:JSON.stringify({query:'{__typename}'})});
+  await go('get_typename','https://api.maicoin.com/graphql?query=%7B__typename%7D',{method:'GET',headers:H});
+  await go('post_signupcheck','https://api.maicoin.com/graphql',{method:'POST',headers:H,body:JSON.stringify({query:'mutation SignUpCheck($account: String!) { signUpCheck(account: $account) { isGlobal } }',variables:{account:'test@example.com'}})});
+  await go('maxapi_tickers','https://max-api.maicoin.com/api/v2/tickers',{method:'GET'});
+  p('DONE');
+})();
+</script></body></html>
